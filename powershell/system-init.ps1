@@ -344,6 +344,26 @@ function Install-Apps
   }
 }
 
+function Disable-FirefoxAutostart
+{
+  Write-Log "Setting Firefox to not autostart on user login." -Level STEP
+
+  try
+  {
+    $changed = Set-RegistryValue -Path "HKLM:\SOFTWARE\Policies\Mozilla\Firefox" -Name "DisableLaunchOnLogin" -Value 1
+    if ($changed)
+    {
+      Write-Log "Successfully set Firefox policy: DisableLaunchOnLogin = 1" -Level SUCCESS
+    } else
+    {
+      Write-Log "Firefox policy DisableLaunchOnLogin is already set to 1. No changes made." -Level SUCCESS
+    }
+  } catch
+  {
+    Write-Log "Failed to disable Firefox launch on login: $_" -Level ERROR
+  }
+}
+
 # --- Execution Flow ---
 Clear-Host
 Write-Host $Banner -ForegroundColor Yellow
@@ -363,6 +383,10 @@ try
 Install-WinUtilChoco
 
 Write-Header "2. Software Installation"
+
+# Run this before firefox is installed.
+Disable-FirefoxAutostart
+
 Install-Apps
 
 Write-Header "3. Windows Customizations & UI Tweaks"
